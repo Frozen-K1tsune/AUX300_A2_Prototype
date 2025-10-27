@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TelCo Billing Assistance Chatbot</title>
+  <style>
+    body {
+      font-family: "Inter", Arial, sans-serif;
+      background-color: #f4f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .chat-container {
+      background: #fff;
+      width: 380px;
+      max-width: 95%;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .chat-header {
+      background-color: #003366;
+      color: #fff;
+      text-align: center;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .chat-body {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .user {
+      background-color: #003366;
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bot {
+      background-color: #f0f1f2;
+      color: #333;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .actions {
+      background-color: #f9fafc;
+      border: 1px solid #e1e4e8;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .action-btn.blue {
+      background-color: #003366;
+      color: white;
+    }
+
+    .action-btn.blue:hover {
+      background-color: #00264d;
+    }
+
+    .action-btn.light {
+      background-color: #e9eef8;
+      color: #003366;
+    }
+
+    .action-btn.light:hover {
+      background-color: #dbe4f6;
+    }
+
+    .action-btn.red {
+      background-color: #fce9e9;
+      color: #d32f2f;
+      flex: 100%;
+    }
+
+    .action-btn.red:hover {
+      background-color: #f8d8d8;
+    }
+
+    .chat-input {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border-top: 1px solid #e5e5e5;
+      background: #fff;
+    }
+
+    .chat-input input {
+      flex: 1;
+      border: none;
+      background: #f4f6fa;
+      padding: 10px 14px;
+      border-radius: 24px;
+      outline: none;
+      font-size: 0.95rem;
+      color: #333;
+    }
+
+    .send-btn {
+      background-color: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      margin-left: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: transform 0.25s ease, background-color 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .send-btn:hover {
+      background-color: #e63b3b;
+    }
+
+    /* Rotate + Glow Animation */
+    .send-btn.clicked {
+      transform: rotate(45deg) scale(1.1);
+      box-shadow: 0 0 15px 5px rgba(255, 255, 255, 0.7);
+    }
+
+    /* MODALS */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    input[type="number"], textarea {
+      width: 90%;
+      padding: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .modal-btn, .close-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    .modal-btn {
+      background-color: #003366;
+      color: white;
+    }
+
+    .close-btn {
+      background-color: #ff4d4d;
+      color: white;
+    }
+
+    .modal-btn:hover { background-color: #00264d; }
+    .close-btn:hover { background-color: #e63b3b; }
+
+    .success-msg { color: green; font-weight: 500; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">TelCo Billing Assistance Chatbot</div>
+    <div class="chat-body" id="chatBody">
+      <div class="message user">Hi, I have a question about my bill</div>
+      <div class="message bot">Sure! What would you like to know?</div>
+      <div class="message user">My last payment was higher than expected</div>
+      <div class="message bot">
+        I see. I can help with that. Would you like to pay your bill, export the invoice, or dispute the charge?
+      </div>
+
+      <div class="actions">
+        <button class="action-btn blue" id="payBtn">💳 Pay Bill</button>
+        <button class="action-btn light" id="exportBtn">📄 Export Invoice</button>
+        <button class="action-btn red" id="disputeBtn">❗ Dispute Charge</button>
+      </div>
+    </div>
+
+    <div class="chat-input">
+      <input type="text" id="userInput" placeholder="Type or choose an action..." />
+      <button class="send-btn" id="sendBtn">➜</button>
+    </div>
+  </div>
+
+  <!-- Modals for Pay, Export, and Dispute -->
+  <div class="modal" id="payModal">
+    <div class="modal-content">
+      <h3>💳 Pay Bill</h3>
+      <p>Enter payment amount:</p>
+      <input type="number" id="payAmount" placeholder="$0.00" min="1" />
+      <button class="modal-btn" id="confirmPay">Confirm Payment</button>
+      <div class="success-msg" id="paySuccess"></div>
+      <button class="close-btn" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="exportModal">
+    <div class="modal-content">
+      <h3>📄 Export Invoice</h3>
+      <p>Generate your invoice below:</p>
+      <button class="modal-btn" id="exportInvoice">Generate PDF</button>
+      <div class="success-msg" id="exportSuccess"></div>
+      <button class="close-btn" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="disputeModal">
+    <div class="modal-content">
+      <h3>❗ Dispute Charge</h3>
+      <p>Describe the issue:</p>
+      <textarea id="disputeText" rows="3" placeholder="Your message..."></textarea>
+      <button class="modal-btn" id="submitDispute">Submit Dispute</button>
+      <div class="success-msg" id="disputeSuccess"></div>
+      <button class="close-btn" data-close>Close</button>
+    </div>
+  </div>
+
+  <script>
+    const modals = document.querySelectorAll('.modal');
+    const openModal = (id) => document.getElementById(id).classList.add('active');
+    const closeModal = () => modals.forEach(m => m.classList.remove('active'));
+
+    document.getElementById('payBtn').onclick = () => openModal('payModal');
+    document.getElementById('exportBtn').onclick = () => openModal('exportModal');
+    document.getElementById('disputeBtn').onclick = () => openModal('disputeModal');
+    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeModal));
+    window.addEventListener('click', e => { if (e.target.classList.contains('modal')) closeModal(); });
+
+    const chatBody = document.getElementById("chatBody");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const addMessage = (text, sender) => {
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender);
+      msg.textContent = text;
+      chatBody.appendChild(msg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    };
+
+    sendBtn.onclick = () => {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      // Add rotation + glow animation
+      sendBtn.classList.add("clicked");
+      setTimeout(() => sendBtn.classList.remove("clicked"), 400);
+
+      addMessage(text, "user");
+      userInput.value = "";
+      setTimeout(() => addMessage("Got it! I’ll check your billing details...", "bot"), 700);
+    };
+
+    // === PAY BILL FLOW ===
+    document.getElementById('confirmPay').onclick = () => {
+      const amount = document.getElementById('payAmount').value;
+      const msg = document.getElementById('paySuccess');
+      if (amount > 0) {
+        msg.textContent = `✅ Payment of $${amount} processed successfully!`;
+        closeModal();
+        setTimeout(() => {
+          addMessage(`I’ve processed your $${amount} payment. ✅`, "bot");
+          addMessage("Would you like a receipt emailed to you?", "bot");
+        }, 700);
+      } else {
+        msg.textContent = `⚠️ Please enter a valid amount.`;
+      }
+    };
+
+    // === EXPORT INVOICE FLOW ===
+    document.getElementById('exportInvoice').onclick = () => {
+      const msg = document.getElementById('exportSuccess');
+      msg.textContent = "📄 Generating invoice...";
+      setTimeout(() => {
+        msg.textContent = "✅ Invoice ready for download!";
+        const blob = new Blob(["INVOICE DATA (PDF Simulation)"], { type: "text/plain" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "invoice.txt";
+        link.click();
+        closeModal();
+        setTimeout(() => addMessage("I’ve exported your invoice successfully! 📑", "bot"), 700);
+      }, 1000);
+    };
+
+    // === DISPUTE FLOW ===
+    document.getElementById('submitDispute').onclick = () => {
+      const text = document.getElementById('disputeText').value.trim();
+      const msg = document.getElementById('disputeSuccess');
+      if (text.length < 5) {
+        msg.textContent = "⚠️ Please provide more details.";
+        return;
+      }
+      msg.textContent = "✅ Dispute submitted!";
+      closeModal();
+      setTimeout(() => {
+        addMessage("I’ve received your dispute. 📨 Our billing team will review it within 24 hours.", "bot");
+        addMessage("Would you like to receive an update via email or SMS?", "bot");
+      }, 700);
+    };
+  </script>
+</body>
+</html>
